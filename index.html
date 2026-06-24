@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1b3a2f">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Kalu Recovery Mode</title>
+<style>
+  :root{
+    --bg:#0f1d18; --bg2:#13261f; --card:#173026; --card2:#1d3a2e;
+    --line:#2a4a3c; --ink:#eaf3ee; --muted:#9bbcab; --soft:#7fa593;
+    --green:#3fbf7f; --green2:#2e9c66; --leaf:#6fd99a; --gold:#e9c46a;
+    --salmon:#f4a07a; --sky:#7cc6e8; --bad:#e36868; --shadow:0 8px 30px rgba(0,0,0,.35);
+    --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%,#1c3a2e 0%,var(--bg) 55%) fixed;
+    color:var(--ink); line-height:1.5; padding-bottom:88px;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--leaf)}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  header.top{
+    position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);
+    background:linear-gradient(180deg,rgba(15,29,24,.92),rgba(15,29,24,.6));
+    border-bottom:1px solid var(--line);
+  }
+  .top-inner{max-width:760px;margin:0 auto;padding:14px 16px 12px;display:flex;align-items:center;gap:12px}
+  .logo{
+    width:42px;height:42px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--green),var(--green2));
+    display:grid;place-items:center;font-size:22px;box-shadow:var(--shadow)}
+  .brand h1{font-size:17px;margin:0;letter-spacing:.2px}
+  .brand p{margin:0;font-size:12px;color:var(--muted)}
+  .mission{margin-left:auto;text-align:right;font-size:11px;color:var(--soft);max-width:140px;line-height:1.3}
+
+  section{display:none;animation:fade .25s ease}
+  section.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 4px;font-size:18px}
+  .card h3{margin:18px 0 8px;font-size:15px;color:var(--leaf)}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+  .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);font-weight:700}
+
+  /* hero / today */
+  .hero{background:linear-gradient(160deg,#1d3d30,#15291f);border:1px solid var(--line)}
+  .hero .date{font-size:13px;color:var(--muted)}
+  .hero .greet{font-size:22px;font-weight:700;margin:2px 0 2px}
+  .streakrow{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .stat{flex:1;min-width:96px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .stat .n{font-size:24px;font-weight:800;line-height:1}
+  .stat .l{font-size:11px;color:var(--muted);margin-top:4px}
+  .fire{color:var(--gold)}
+
+  /* commitments */
+  .commit{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);margin:10px 0;cursor:pointer;transition:.15s;user-select:none}
+  .commit:active{transform:scale(.99)}
+  .commit .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:20px;background:var(--card2);flex:0 0 auto}
+  .commit .txt{flex:1}
+  .commit .txt b{display:block;font-size:15px}
+  .commit .txt span{font-size:12px;color:var(--muted)}
+  .check{width:28px;height:28px;border-radius:9px;border:2px solid var(--soft);display:grid;place-items:center;flex:0 0 auto;color:transparent;font-weight:900;transition:.15s}
+  .commit.done{border-color:var(--green2);background:linear-gradient(90deg,rgba(63,191,127,.14),var(--bg2))}
+  .commit.done .check{background:var(--green);border-color:var(--green);color:#062012}
+  .commit.done .txt b{color:var(--leaf)}
+
+  .stepper{display:flex;align-items:center;gap:8px}
+  .stepper button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:18px;font-weight:700}
+  .stepper input{width:74px;text-align:center;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px;font-size:15px}
+
+  .bar{height:10px;border-radius:99px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--green2),var(--leaf));border-radius:99px;transition:width .4s}
+
+  /* challenge grid */
+  .grid14{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:6px}
+  .day{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--bg2);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted);position:relative}
+  .day.done{background:linear-gradient(135deg,var(--green),var(--green2));color:#062012;border-color:var(--green)}
+  .day.today{outline:2px solid var(--leaf);outline-offset:2px;color:var(--ink)}
+  .day.partial{background:var(--card2);color:var(--gold);border-color:var(--gold)}
+  .day small{position:absolute;bottom:4px;font-size:8px;font-weight:600;opacity:.8}
+
+  /* pills / lists */
+  .pill{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:12px;margin:3px 4px 3px 0;color:var(--ink)}
+  .pill.fast{background:rgba(124,198,232,.12);border-color:var(--sky);color:var(--sky)}
+  .pill.feast{background:rgba(233,196,106,.12);border-color:var(--gold);color:var(--gold)}
+  ul.clean{list-style:none;padding:0;margin:8px 0}
+  ul.clean li{padding:7px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px;align-items:flex-start}
+  ul.clean li:last-child{border:0}
+  ul.clean li::before{content:"";width:7px;height:7px;border-radius:99px;background:var(--green);margin-top:8px;flex:0 0 auto}
+
+  /* meal week */
+  .meal{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:var(--bg2)}
+  .meal .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .meal .dh b{font-size:15px}
+  .meal .line{font-size:13px;color:var(--ink);margin:3px 0}
+  .meal .line span{color:var(--soft)}
+
+  /* recipes */
+  details.rcp{border:1px solid var(--line);border-radius:14px;margin:10px 0;background:var(--bg2);overflow:hidden}
+  details.rcp summary{padding:14px 16px;cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:10px}
+  details.rcp summary::-webkit-details-marker{display:none}
+  details.rcp summary .tag{margin-left:auto;font-size:11px;color:var(--muted);font-weight:500}
+  details.rcp[open] summary{border-bottom:1px solid var(--line);color:var(--leaf)}
+  .rcp-body{padding:4px 16px 16px}
+  .rcp-body .macros{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .chip{font-size:11px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--muted)}
+
+  /* shopping */
+  .shop-cat{font-size:13px;font-weight:700;color:var(--leaf);margin:14px 0 4px}
+  .shop{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer;user-select:none}
+  .shop:last-child{border:0}
+  .shop .box{width:22px;height:22px;border-radius:7px;border:2px solid var(--soft);flex:0 0 auto;display:grid;place-items:center;color:transparent;font-weight:900;font-size:13px}
+  .shop.got{opacity:.45}
+  .shop.got .box{background:var(--green);border-color:var(--green);color:#062012}
+  .shop.got span{text-decoration:line-through}
+  .shop .q{margin-left:auto;font-size:12px;color:var(--muted)}
+
+  /* progress */
+  .wlog{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:6px}
+  .field{flex:1;min-width:120px}
+  .field label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+  .field input,.field select,.field textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px;font-size:15px;font-family:inherit}
+  textarea{resize:vertical;min-height:64px}
+  .btn{background:linear-gradient(135deg,var(--green),var(--green2));color:#06210f;border:0;border-radius:11px;padding:11px 16px;font-weight:800;font-size:14px;cursor:pointer}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600}
+  .btn.sm{padding:8px 12px;font-size:13px}
+  .chartwrap{margin-top:14px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 10px 8px}
+  svg.chart{width:100%;height:180px;display:block}
+  .hist{margin-top:10px;font-size:13px}
+  .hist .row{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px dashed var(--line)}
+  .hist .row b{color:var(--leaf)}
+  .delta.down{color:var(--green)} .delta.up{color:var(--salmon)}
+
+  /* mind & spirit */
+  .moodrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+  .mood{flex:1;min-width:60px;text-align:center;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);cursor:pointer;font-size:22px}
+  .mood.sel{border-color:var(--leaf);background:var(--card2)}
+  .mood small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+  .prayer{font-style:italic;color:#dfeee6;border-left:3px solid var(--green2);padding:4px 0 4px 14px;margin:10px 0}
+  blockquote{margin:12px 0;padding:12px 16px;background:var(--bg2);border-radius:12px;border-left:3px solid var(--gold);color:#f0ead9}
+
+  /* nav */
+  nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(13,26,21,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  nav.tabs button{flex:1;background:none;border:0;color:var(--muted);padding:6px 2px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+  nav.tabs button .ti{font-size:20px;line-height:1}
+  nav.tabs button.on{color:var(--leaf)}
+  .center{text-align:center}
+  .tiny{font-size:11px;color:var(--soft)}
+  .divider{height:1px;background:var(--line);margin:16px 0}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--green);color:#06210f;font-weight:700;padding:10px 18px;border-radius:99px;opacity:0;transition:.3s;z-index:50;font-size:14px;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .note{background:rgba(124,198,232,.08);border:1px solid var(--sky);border-radius:12px;padding:12px;font-size:13px;color:#cfe9f5}
+  .warn{background:rgba(227,104,104,.08);border:1px solid var(--bad);border-radius:12px;padding:12px;font-size:13px;color:#f3cccc}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="logo">🌿</div>
+    <div class="brand">
+      <h1>Kalu Recovery Mode</h1>
+      <p>One salad. One soup. One walk. Repeat.</p>
+    </div>
+    <div class="mission">Mental clarity first. Weight follows.</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ TODAY ============ -->
+<section id="today" class="active">
+  <div class="card hero">
+    <div class="date" id="todayDate">—</div>
+    <div class="greet" id="greet">Let's go, Kalu.</div>
+    <div class="sub" id="heroMsg">Recovery isn't a diet. It's a return to routine.</div>
+    <div class="streakrow">
+      <div class="stat"><div class="n fire"><span id="streak">0</span>🔥</div><div class="l">Day streak</div></div>
+      <div class="stat"><div class="n"><span id="dayDone">0</span>/5</div><div class="l">Today's wins</div></div>
+      <div class="stat"><div class="n" id="chDay">0</div><div class="l">Challenge day /14</div></div>
+    </div>
+    <div style="margin-top:14px" class="bar"><i id="dayBar" style="width:0%"></i></div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">Today's 5 commitments</div>
+    <h2 style="margin-bottom:2px">The whole plan</h2>
+    <p class="sub">Tap each as you do it. That's the entire job today.</p>
+
+    <div class="commit" data-key="salad"><div class="ico">🥗</div><div class="txt"><b>One giant salad</b><span>Spinach + lean protein + veg. Volume = full.</span></div><div class="check">✓</div></div>
+    <div class="commit" data-key="soup"><div class="ico">🍲</div><div class="txt"><b>One giant soup</b><span>Cabbage/Spinach Soup 2.0. Eat a huge bowl.</span></div><div class="check">✓</div></div>
+    <div class="commit" data-key="shake"><div class="ico">🥤</div><div class="txt"><b>One protein shake</b><span>Keeps muscle, kills cravings.</span></div><div class="check">✓</div></div>
+    <div class="commit" data-key="noAlc"><div class="ico">🚫</div><div class="txt"><b>No alcohol</b><span>The real lever. Protect tonight.</span></div><div class="check">✓</div></div>
+
+    <div class="commit" id="walkCommit" style="cursor:default">
+      <div class="ico">🚶🏾</div>
+      <div class="txt"><b>Walk 10,000 steps</b><span><span id="stepCount">0</span> / 10,000</span></div>
+      <div class="stepper">
+        <button onclick="addSteps(-1000)">–</button>
+        <input id="stepInput" type="number" inputmode="numeric" value="0" onchange="setSteps(this.value)">
+        <button onclick="addSteps(1000)">+</button>
+      </div>
+    </div>
+    <div class="tiny center" style="margin-top:6px">Tip: +1000 ≈ ~10 min walk. Park far. Take calls walking.</div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">Today's plate</div>
+    <h2 id="dayName">—</h2>
+    <p class="sub" id="dayType">—</p>
+    <div class="meal" style="margin:8px 0 0">
+      <div class="line"><span>☀️ Break-fast (12pm):</span> <b id="mBreak">—</b></div>
+      <div class="line"><span>🍵 Afternoon (if hungry, pick ONE):</span> <b id="mAfter">—</b></div>
+      <div class="line"><span>🌙 Dinner:</span> <b id="mDinner">—</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHALLENGE ============ -->
+<section id="challenge">
+  <div class="card hero">
+    <div class="eyebrow">The 14-day reset</div>
+    <h2 style="margin:4px 0">Become consistent again</h2>
+    <p class="sub">Forget 170. Forget abs. For 14 days you do the five things. A day counts <b>green</b> when all 5 are done.</p>
+    <div class="streakrow">
+      <div class="stat"><div class="n" id="ch_done">0</div><div class="l">Perfect days</div></div>
+      <div class="stat"><div class="n" id="ch_best">0</div><div class="l">Best streak</div></div>
+      <div class="stat"><div class="n" id="ch_pct">0%</div><div class="l">Completion</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0;color:var(--ink)">Your 14 days</h3>
+      <button class="btn ghost sm" onclick="startChallenge()">Set start = today</button>
+    </div>
+    <p class="tiny" id="chStartLbl" style="margin:6px 0 12px">Not started yet.</p>
+    <div class="grid14" id="grid14"></div>
+    <div class="tiny center" style="margin-top:10px">🟩 all 5 done · 🟨 partial · ⬜ not yet</div>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--ink);margin-top:0">The rules (read once)</h3>
+    <ul class="clean">
+      <li>Walk 10k steps — every day, non-negotiable, splittable.</li>
+      <li>One giant salad — bulk it. Volume keeps you full on low calories.</li>
+      <li>One giant soup — Cabbage/Spinach Soup 2.0. Make a pot Sunday + Wednesday.</li>
+      <li>One protein shake — protects muscle so you lose fat, not strength.</li>
+      <li>No alcohol — the single biggest lever for you. 14 dry days.</li>
+    </ul>
+    <div class="note">No macros. No weighing chicken. No tracking apps beyond this. The mission isn't to become a nutrition expert — it's to become consistent again. Different mission.</div>
+  </div>
+</section>
+
+<!-- ============ MEALS ============ -->
+<section id="meals">
+  <div class="card">
+    <div class="eyebrow">The 194 → 170s food system</div>
+    <h2>Eat on autopilot</h2>
+    <p class="sub">Built from what actually worked for you: high volume, high fiber, lean protein. Wed & Fri are fasting days (lighter, plant-based).</p>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--ink);margin-top:0">☀️ Break-fast — pick one (12pm)</h3>
+    <div class="meal"><div class="dh"><b>A · Spinach Power Salad</b><span class="pill">~450 cal</span></div>
+      <div class="line">Spinach · chicken breast · cucumber · tomato · onion · ¼ avocado · light vinaigrette</div></div>
+    <div class="meal"><div class="dh"><b>B · Tuna Bowl</b><span class="pill">~420 cal</span></div>
+      <div class="line">Tuna · spinach · cucumber · tomato · chickpeas · lemon</div></div>
+    <div class="meal"><div class="dh"><b>C · Greek Yogurt + Shake</b><span class="pill">~380 cal</span></div>
+      <div class="line">Plain Greek yogurt · cinnamon · few berries · + protein shake</div></div>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--ink);margin-top:0">🍵 Afternoon — pick ONE (only if hungry)</h3>
+    <span class="pill">Apple</span><span class="pill">Protein shake</span><span class="pill">Greek yogurt</span><span class="pill">2 boiled eggs</span><span class="pill">Cottage cheese</span>
+    <p class="tiny" style="margin-top:8px">One. Not all five. Hunger ≠ emergency — water + 10 min first.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--ink);margin-top:0">🌙 Dinner — Cabbage / Spinach Soup 2.0</h3>
+    <p class="sub">Make a giant pot. Eat a huge bowl. Very filling, low calorie.</p>
+    <div class="line" style="font-size:13px"><b>Base:</b> cabbage · spinach · celery · onion · garlic · tomatoes</div>
+    <div class="line" style="font-size:13px"><b>Add one:</b> chicken breast · ground turkey · tofu · lentils</div>
+    <p class="tiny" style="margin-top:8px">Full recipe in the Recipes tab.</p>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">Weekly rotation</div>
+    <h3 style="color:var(--ink);margin-top:4px">Your default week</h3>
+    <div id="weekList"></div>
+  </div>
+</section>
+
+<!-- ============ RECIPES ============ -->
+<section id="recipes">
+  <div class="card">
+    <div class="eyebrow">50% of consistency is not deciding</div>
+    <h2>Recipes</h2>
+    <p class="sub">Simple prep, container-friendly. All built from your foods.</p>
+  </div>
+  <div class="card" id="recipeList"></div>
+</section>
+
+<!-- ============ SHOPPING ============ -->
+<section id="shop">
+  <div class="card">
+    <div class="eyebrow">Aldi · Trader Joe's · ~$55–70 / week</div>
+    <h2>Shopping list</h2>
+    <p class="sub">One trip = a full week of salads + soups. Tap to check off. <button class="btn ghost sm" onclick="resetShop()" style="margin-left:6px">Reset</button></p>
+  </div>
+  <div class="card" id="shopList"></div>
+  <div class="card">
+    <div class="eyebrow">Sunday meal-prep, 45 min</div>
+    <h3 style="color:var(--ink);margin-top:4px">The prep ritual</h3>
+    <ul class="clean">
+      <li>Make one giant pot of Soup 2.0 → fills 4–5 containers.</li>
+      <li>Grill/bake a tray of chicken + a tray of turkey.</li>
+      <li>Wash + dry spinach, chop cucumber/tomato/onion into jars.</li>
+      <li>Boil 6 eggs. Portion Greek yogurt + berries.</li>
+      <li>Repeat a mini-prep Wednesday night for the back half of the week.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ GYM ============ -->
+<section id="gym">
+  <div class="card hero">
+    <div class="eyebrow">Plan B · fat loss + muscle</div>
+    <h2 style="margin:4px 0">Gym — Chest Priority</h2>
+    <p class="sub">Strength is the <i>supporting</i> habit, not the main one. Walking stays king. Lift 2–3× a week, protect sleep, and your chest fills out while the fat comes off. Never trade a night's sleep for a workout.</p>
+    <div class="streakrow">
+      <div class="stat"><div class="n"><span id="gWeek">0</span>/3</div><div class="l">Sessions this week</div></div>
+      <div class="stat"><div class="n" id="gTotal">0</div><div class="l">Total logged</div></div>
+      <div class="stat"><div class="n" id="gToday" style="font-size:15px">Rest</div><div class="l">Today</div></div>
+    </div>
+    <div style="margin-top:12px" class="bar"><i id="gBar" style="width:0%"></i></div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">How to run it</div>
+    <ul class="clean">
+      <li><b>3 days / week</b> on non-fasting days (e.g. Mon Push · Thu Pull · Sat Legs). Want extra chest? Repeat Push on a 4th day.</li>
+      <li><b>Chest first, while fresh.</b> Every Push day leads with an incline press — upper chest is the look you want.</li>
+      <li><b>Progressive overload:</b> hit the top of the rep range on all sets → add a little weight next time. That's the whole secret.</li>
+      <li><b>Rest</b> ~60–90s between sets. Lift, then take your walk — they stack.</li>
+      <li><b>Fuel it:</b> your daily protein shake + lean protein is what turns lifting into a fuller chest instead of just soreness.</li>
+    </ul>
+    <div class="note">Recovery-first means 2 solid sessions beat 5 rushed ones. Consistency over intensity — same rule as the food.</div>
+  </div>
+
+  <div class="card" id="gymDays"></div>
+
+  <div class="card">
+    <div class="eyebrow">🏢 Office gym — 20-min dumbbell version</div>
+    <h3 style="color:var(--ink);margin-top:4px">When you can't get to Planet Fitness</h3>
+    <p class="sub">Any day you're stuck at work. Grab dumbbells, hit chest + a little of everything.</p>
+    <ul class="clean">
+      <li>DB Floor or Bench Press — 3 × 12 <span style="color:var(--soft)">(chest)</span></li>
+      <li>DB Incline Press (bench raised) — 3 × 12 <span style="color:var(--soft)">(upper chest)</span></li>
+      <li>One-Arm DB Row — 3 × 12 each <span style="color:var(--soft)">(back)</span></li>
+      <li>DB Shoulder Press — 3 × 12 <span style="color:var(--soft)">(shoulders)</span></li>
+      <li>DB Curl + Overhead Triceps — 2 × 12 each</li>
+      <li>Push-ups to failure — 2 sets <span style="color:var(--soft)">(chest finisher)</span></li>
+    </ul>
+    <button class="btn ghost sm" onclick="markWorkout('Office (DB)')">✓ Mark office session done today</button>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">Planet Fitness equipment notes</div>
+    <ul class="clean">
+      <li>No free barbell bench at PF — use the <b>Smith machine</b> for incline/flat press. Works great for chest.</li>
+      <li>Chest: Smith press · <b>Pec Deck</b> · cable crossover (the 30-min express area has most of this).</li>
+      <li>Dumbbells usually go up to ~75 lb — plenty for presses and flys.</li>
+      <li>Use the <b>chest press machine</b> on busy days — fixed path, easy to push hard safely.</li>
+    </ul>
+  </div>
+
+  <div class="card center">
+    <p class="tiny">Chest grows in the kitchen and the bed as much as the gym.<br>Lift · eat protein · sleep · walk. 💪🏾</p>
+  </div>
+</section>
+
+<!-- ============ PROGRESS ============ -->
+<section id="progress">
+  <div class="card hero">
+    <div class="eyebrow">194 → 170s</div>
+    <h2 style="margin:4px 0">Progress</h2>
+    <div class="streakrow">
+      <div class="stat"><div class="n"><span id="pCurrent">—</span></div><div class="l">Current (lb)</div></div>
+      <div class="stat"><div class="n delta" id="pLost">—</div><div class="l">Lost so far</div></div>
+      <div class="stat"><div class="n"><span id="pToGo">—</span></div><div class="l">To 175 goal</div></div>
+    </div>
+    <div style="margin-top:12px" class="bar"><i id="goalBar" style="width:0%"></i></div>
+    <div class="tiny" style="margin-top:6px" id="goalLbl">Start: 194 · Goal: 175</div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">Log weight</div>
+    <div class="wlog" style="margin-top:8px">
+      <div class="field"><label>Weight (lb)</label><input id="wInput" type="number" inputmode="decimal" step="0.1" placeholder="e.g. 191.4"></div>
+      <div class="field" style="flex:0 0 auto;max-width:140px"><label>Date</label><input id="wDate" type="date"></div>
+      <button class="btn" onclick="logWeight()">Add</button>
+    </div>
+    <div class="chartwrap"><svg class="chart" id="chart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+      <div class="tiny center" id="chartLbl">Log a few weigh-ins to see the trend.</div>
+    </div>
+    <div class="hist" id="wHist"></div>
+    <p class="tiny" style="margin-top:8px">Weigh once or twice a week, same time (morning, after bathroom). The scale zig-zags — watch the line, not the day.</p>
+  </div>
+</section>
+
+<!-- ============ MIND & SPIRIT ============ -->
+<section id="mind">
+  <div class="card">
+    <div class="eyebrow">Recovery-first</div>
+    <h2>Mind & Spirit</h2>
+    <p class="sub">The weight arrived while you were surviving — stress, alcohol, lost routine. Fix the inside and the body follows. Check in daily.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--ink);margin-top:0">How's the clarity today?</h3>
+    <div class="moodrow" id="moodRow">
+      <div class="mood" data-m="1">😖<small>Foggy</small></div>
+      <div class="mood" data-m="2">😕<small>Low</small></div>
+      <div class="mood" data-m="3">😐<small>Okay</small></div>
+      <div class="mood" data-m="4">🙂<small>Clear</small></div>
+      <div class="mood" data-m="5">😄<small>Sharp</small></div>
+    </div>
+    <div class="wlog" style="margin-top:14px">
+      <div class="field" style="max-width:160px"><label>Sleep last night (hrs)</label><input id="sleepInput" type="number" inputmode="decimal" step="0.5" placeholder="7.5" onchange="saveSleep(this.value)"></div>
+    </div>
+    <div class="field" style="margin-top:8px"><label>One line — what's on your mind / one gratitude</label><textarea id="journal" placeholder="Today I'm grateful for…" onchange="saveJournal(this.value)"></textarea></div>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--ink);margin-top:0">🍷 Alcohol replacement</h3>
+    <p class="sub">When the urge hits (it's usually stress, not thirst):</p>
+    <span class="pill">Sparkling water + lime</span><span class="pill">Hot tea (rooibos/chamomile)</span><span class="pill">Tart cherry juice splash</span><span class="pill">Cold kombucha</span><span class="pill">10-min walk first</span>
+    <div class="note" style="margin-top:12px">Cutting alcohol = better sleep → lower cortisol → fewer cravings → easier deficit. It's the domino that knocks the rest down.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--ink);margin-top:0">😴 Sleep & cortisol</h3>
+    <ul class="clean">
+      <li>Same wake time daily — even weekends. Anchors the whole rhythm.</li>
+      <li>Last screen 30 min before bed; phone charges across the room.</li>
+      <li>Morning daylight + a short walk drops evening cortisol.</li>
+      <li>7–8 hrs is a fat-loss tool, not a luxury. Under-slept = hungrier all day.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--ink);margin-top:0">🙏🏾 Daily prayers</h3>
+    <div class="eyebrow">Morning</div>
+    <p class="prayer">Lord, thank You for breath, for another clean start. Steady my hands and my appetite today. Let me choose the salad, the soup, the walk — not from fear, but from gratitude for this body You gave me. One day. That's all I'm asking grace for.</p>
+    <div class="eyebrow" style="margin-top:14px">Evening</div>
+    <p class="prayer">Father, I made it through today. Thank You for the steps I took and the peace I'm rebuilding. Forgive where I fell short, and let me rest without guilt. Tomorrow I rise and do the next right thing — one salad, one soup, one walk. Amen.</p>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">Read when it's hard</div>
+    <h3 style="color:var(--ink);margin-top:4px">Your truth</h3>
+    <blockquote>You didn't forget how to lose weight. You already did it before. The weight arrived while you were surviving. You're not trying to become a nutrition expert — you're trying to become consistent again. That's a very different, much easier mission.</blockquote>
+    <blockquote>The cabbage soup wasn't magic. The walking wasn't magic. <b>Consistency</b> was the secret. The food already works. Just show up.</blockquote>
+  </div>
+</section>
+
+<!-- ============ ABOUT / DATA ============ -->
+<section id="more">
+  <div class="card">
+    <div class="eyebrow">☁️ Cloud sync</div>
+    <h2 style="margin:4px 0">Sync across devices</h2>
+    <p class="sub" id="syncStatus">Checking…</p>
+
+    <div id="loggedOut">
+      <p class="tiny">Log in to sync your check-ins, weight, and streaks across your phone and any browser. Your data is private to your account.</p>
+      <div class="field" style="margin-top:8px"><label>Email</label><input id="authEmail" type="email" autocomplete="username" placeholder="you@email.com"></div>
+      <div class="field" style="margin-top:8px"><label>Password</label><input id="authPass" type="password" autocomplete="current-password" placeholder="at least 6 characters"></div>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button class="btn" id="loginBtn" onclick="doLogin()">Log in</button>
+        <button class="btn ghost" id="signupBtn" onclick="doSignup()">Create account</button>
+      </div>
+      <p class="tiny" id="authMsg" style="margin-top:8px;min-height:16px"></p>
+    </div>
+
+    <div id="loggedIn" style="display:none">
+      <p class="tiny">Signed in as <b id="userEmail">—</b></p>
+      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn ghost sm" onclick="pullThenPush(true)">↻ Sync now</button>
+        <button class="btn ghost sm" onclick="doLogout()">Log out</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>About this app</h2>
+    <p class="sub">Built for Kalu, from what already worked. Recovery-first. Everything saves on this device — fully offline, private, no account.</p>
+    <h3 style="color:var(--ink)">Your data</h3>
+    <p class="tiny">All check-ins, weights, and notes live only in this browser's local storage. Back up before clearing browser data.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn ghost sm" onclick="exportData()">⬇️ Export backup</button>
+      <button class="btn ghost sm" onclick="document.getElementById('importFile').click()">⬆️ Import backup</button>
+      <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(this)">
+    </div>
+    <div class="divider"></div>
+    <p class="tiny">📌 To use like an app: open in your phone browser → Share → <b>Add to Home Screen</b>.</p>
+    <button class="btn ghost sm" onclick="resetAll()" style="border-color:var(--bad);color:var(--bad);margin-top:6px">Reset everything</button>
+  </div>
+  <div class="card center">
+    <p class="tiny">Kalu Recovery Mode · v1.2<br>One salad. One soup. One walk. Repeat. 💪🏾</p>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<nav class="tabs">
+  <button data-tab="today" class="on"><span class="ti">🏠</span>Today</button>
+  <button data-tab="challenge"><span class="ti">🎯</span>14-Day</button>
+  <button data-tab="meals"><span class="ti">🍽️</span>Meals</button>
+  <button data-tab="recipes"><span class="ti">📖</span>Recipes</button>
+  <button data-tab="shop"><span class="ti">🛒</span>Shop</button>
+  <button data-tab="gym"><span class="ti">💪🏾</span>Gym</button>
+  <button data-tab="progress"><span class="ti">📈</span>Progress</button>
+  <button data-tab="mind"><span class="ti">🧠</span>Mind</button>
+  <button data-tab="more"><span class="ti">⚙️</span>More</button>
+</nav>
+
+<script>
+/* ---------- storage ---------- */
+const KEY='kaluRecoveryV1';
+const DEFAULT={days:{}, weights:[], challengeStart:null, shop:{}, workouts:{}, startWeight:194, goalWeight:175};
+let DB=load();
+function load(){try{return Object.assign({},DEFAULT,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return JSON.parse(JSON.stringify(DEFAULT))}}
+function save(){DB._ts=Date.now();localStorage.setItem(KEY,JSON.stringify(DB));schedulePush()}
+function todayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function getDay(k){if(!DB.days[k])DB.days[k]={salad:false,soup:false,shake:false,noAlc:false,steps:0,mood:0,sleep:'',journal:''};return DB.days[k]}
+const TK=todayKey();
+
+/* ---------- meal data ---------- */
+const WEEK=[
+ {d:'Monday',type:'Normal',br:'Chicken Spinach Salad',af:'Apple or shake',di:'Turkey Soup'},
+ {d:'Tuesday',type:'Normal',br:'Tuna Salad',af:'Greek yogurt',di:'Fish + vegetables'},
+ {d:'Wednesday',type:'Fast',br:'Tofu Bowl',af:'—',di:'Lentil / vegetable soup'},
+ {d:'Thursday',type:'Normal',br:'Chicken Salad',af:'2 boiled eggs',di:'Turkey chili'},
+ {d:'Friday',type:'Fast',br:'Bean Bowl',af:'—',di:'Vegetable soup'},
+ {d:'Saturday',type:'Normal',br:'Salad + protein',af:'Cottage cheese',di:'Salmon + vegetables'},
+ {d:'Sunday',type:'Feast',br:'Greek yogurt + shake',af:'Apple',di:'Family meal — portion controlled, no guilt'}
+];
+function dow(){return new Date().getDay()===0?6:new Date().getDay()-1} // Mon=0
+
+const RECIPES=[
+ {n:'🥗 Spinach Power Salad',t:'~450 cal · 5 min',cal:'450',p:'42g P',c:'18g C',f:'20g F',ing:['4 cups spinach','5 oz grilled chicken breast','½ cucumber, sliced','1 tomato, diced','¼ red onion','¼ avocado','2 tbsp light vinaigrette / lemon + olive oil'],s:['Pile spinach in a big bowl or jar.','Top with sliced chicken and chopped veg.','Dress lightly right before eating (jar: dressing on the bottom).','Eat the whole thing — volume is the point.']},
+ {n:'🐟 Tuna Protein Bowl',t:'~420 cal · 4 min',cal:'420',p:'40g P',c:'25g C',f:'14g F',ing:['1 can tuna (in water), drained','3 cups spinach','½ cup chickpeas','½ cucumber','1 tomato','Lemon, pepper, splash of olive oil'],s:['Flake tuna over spinach.','Add chickpeas and chopped veg.','Squeeze lemon, crack pepper, tiny drizzle of oil.','Container-friendly — make two at once.']},
+ {n:'🍲 Cabbage / Spinach Soup 2.0',t:'~180 cal/bowl · 30 min · BIG POT',cal:'180',p:'18g P',c:'14g C',f:'4g F',ing:['½ head cabbage, chopped','4 cups spinach','3 celery stalks','1 onion','4 cloves garlic','1 can diced tomatoes','6 cups low-sodium broth','PROTEIN: 1 lb chicken breast OR ground turkey OR 1 block tofu OR 1 cup lentils','Salt, pepper, cumin, chili flakes'],s:['Sauté onion + garlic in a big pot, 3 min.','Add celery, cabbage, tomatoes, broth, spices. Simmer 15 min.','Add protein: raw chicken poaches in ~12 min (then shred); turkey browns first; tofu/lentils just simmer in.','Stir in spinach at the end, 2 min until wilted.','Makes 4–5 huge bowls. Keeps 4 days; freezes well.']},
+ {n:'🌿 Ethiopian-Style Fasting Soup (Atkilt-inspired)',t:'~200 cal/bowl · 35 min',cal:'200',p:'9g P',c:'30g C',f:'5g F',ing:['1 cup red lentils (misir)','1 onion','3 cloves garlic + thumb of ginger','1 carrot, 1 potato (small), diced','2 tbsp tomato paste','1 tsp berbere (or paprika + chili)','½ tsp turmeric','6 cups water/broth'],s:['Sweat onion, garlic, ginger in a splash of water/oil.','Stir in tomato paste, berbere, turmeric, 1 min.','Add lentils, carrot, potato, water. Simmer 25 min till lentils break down.','Season. Pairs with a little injera on non-fast days.']},
+ {n:'🦃 Turkey Chili (no heavy carbs)',t:'~280 cal/bowl · 30 min',cal:'280',p:'30g P',c:'22g C',f:'8g F',ing:['1 lb lean ground turkey','1 onion, 1 bell pepper','3 cloves garlic','1 can diced tomatoes','1 can kidney/black beans, rinsed','1 tbsp chili powder, 1 tsp cumin, smoked paprika'],s:['Brown turkey with onion, pepper, garlic.','Add tomatoes, beans, spices.','Simmer 20 min. Add spinach to sneak in greens.','Top with a spoon of Greek yogurt instead of sour cream.']},
+ {n:'🥤 Recovery Protein Shake',t:'~220 cal · 2 min',cal:'220',p:'30g P',c:'12g C',f:'5g F',ing:['1 scoop protein (whey or plant)','1 cup unsweetened almond milk','½ frozen banana OR handful berries','Cinnamon','Handful spinach (you won\'t taste it)','Ice'],s:['Blend everything 30 sec.','Use as breakfast add-on or the afternoon "pick one".','Cinnamon helps blunt the sweet craving.']},
+ {n:'🥣 Greek Yogurt Recovery Bowl',t:'~250 cal · 3 min',cal:'250',p:'24g P',c:'20g C',f:'6g F',ing:['1 cup plain Greek yogurt (0–2%)','Cinnamon','¼ cup berries','1 tsp honey (optional)','Sprinkle of chia or a few walnuts'],s:['Spoon yogurt, dust with cinnamon.','Top with berries + optional honey + crunch.','High protein, fast — great fasting-day-adjacent breakfast.']},
+ {n:'🐠 Baked Salmon + Veg Tray',t:'~400 cal · 25 min',cal:'400',p:'35g P',c:'14g C',f:'24g F',ing:['6 oz salmon fillet','2 cups broccoli or green beans','Cherry tomatoes','Garlic, lemon, olive oil, salt/pepper'],s:['Heat oven 400°F.','Toss veg in a little oil, garlic, salt on a tray.','Add salmon, lemon slices on top. Bake 14–16 min.','Saturday default dinner — omega-3s help recovery + mood.']}
+];
+
+const WORKOUTS=[
+ {n:'🔴 Day 1 — Push (Chest Priority)',sh:'Push',t:'~45 min · chest / shoulders / triceps',ex:[
+   ['Incline Smith Press','4 × 8–12','Upper chest first, while fresh — your emphasis'],
+   ['Flat DB or Machine Press','3 × 8–12','Mid chest, full stretch at the bottom'],
+   ['Pec Deck / Cable Fly','3 × 12–15','Squeeze + isolate the chest'],
+   ['Machine Shoulder Press','3 × 10–12','Caps the shoulders, frames the chest'],
+   ['Triceps Cable Pushdown','3 × 12–15',''],
+   ['Push-ups to failure','2 sets','Chest finisher — burn it out']]},
+ {n:'🟢 Day 2 — Pull (Back & Biceps)',sh:'Pull',t:'~40 min · back / rear delts / biceps',ex:[
+   ['Lat Pulldown','4 × 10–12','Wide back = chest looks bigger'],
+   ['Seated Cable Row','3 × 10–12','Drive elbows back, squeeze'],
+   ['Assisted Pull-up / Machine Row','3 × 10',''],
+   ['Rear-Delt Pec Deck (reverse)','3 × 12–15','Posture + shoulder health'],
+   ['DB Biceps Curl','3 × 12',''],
+   ['Face Pulls (cable)','3 × 15','Undoes desk-hunch']]},
+ {n:'🔵 Day 3 — Legs & Core',sh:'Legs',t:'~40 min · legs / calves / core',ex:[
+   ['Leg Press','4 × 12–15','Biggest calorie burn of the week'],
+   ['Smith Squat or Goblet Squat','3 × 10–12',''],
+   ['Leg Curl','3 × 12','Hamstrings'],
+   ['Leg Extension','3 × 12','Quads'],
+   ['Standing Calf Raise','3 × 15–20',''],
+   ['Plank','3 × 30–45s','Core'],
+   ['Hanging / Lying Leg Raise','3 × 12','Lower abs']]}
+];
+
+const SHOP={
+ 'Lean protein':[['Chicken breast','2–3 lb'],['Ground turkey (lean)','1 lb'],['Canned tuna (in water)','4 cans'],['Salmon fillets','2'],['Firm tofu','1–2 blocks'],['Eggs','1 dozen'],['Plain Greek yogurt','large tub'],['Cottage cheese','1'],['Protein powder','1 tub']],
+ 'Vegetables & greens':[['Spinach','2 big bags'],['Cabbage','1 head'],['Celery','1 bunch'],['Cucumber','3'],['Tomatoes','6'],['Cherry tomatoes','1 box'],['Onions','3'],['Garlic','1 bulb'],['Bell pepper','2'],['Broccoli / green beans','2 bags'],['Avocado','3'],['Carrots','1 bag']],
+ 'Pantry & legumes':[['Red lentils','1 bag'],['Chickpeas','2 cans'],['Kidney/black beans','2 cans'],['Diced tomatoes','3 cans'],['Low-sodium broth','2 cartons'],['Tomato paste','1'],['Olive oil','1'],['Light vinaigrette','1']],
+ 'Fruit & extras':[['Apples','6'],['Berries (frozen ok)','1 bag'],['Bananas','small bunch'],['Lemons','3'],['Unsweetened almond milk','1'],['Sparkling water','1 case']],
+ 'Spices (stock once)':[['Cumin','—'],['Chili powder / berbere','—'],['Smoked paprika','—'],['Turmeric','—'],['Cinnamon','—'],['Chili flakes','—']]
+};
+
+/* ---------- render: today ---------- */
+const COMMITS=['salad','soup','shake','noAlc'];
+function renderToday(){
+  const d=getDay(TK);
+  const dt=new Date();
+  document.getElementById('todayDate').textContent=dt.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  const hr=dt.getHours();
+  document.getElementById('greet').textContent=(hr<11?'Good morning':hr<17?'Good afternoon':'Good evening')+', Kalu.';
+  document.querySelectorAll('.commit[data-key]').forEach(el=>{
+    const k=el.dataset.key; el.classList.toggle('done',!!d[k]);
+  });
+  document.getElementById('stepInput').value=d.steps||0;
+  document.getElementById('stepCount').textContent=(d.steps||0).toLocaleString();
+  document.getElementById('walkCommit').classList.toggle('done',(d.steps||0)>=10000);
+  const done=dayWins(d);
+  document.getElementById('dayDone').textContent=done;
+  document.getElementById('dayBar').style.width=(done/5*100)+'%';
+  document.getElementById('streak').textContent=currentStreak();
+  document.getElementById('heroMsg').textContent=done===5?'All five done. That\'s a perfect day. 🔥':done>=3?'Strong day — finish the rest.':'Recovery isn\'t a diet. It\'s a return to routine.';
+  // challenge day
+  document.getElementById('chDay').textContent=challengeDayNum()||0;
+  // today's plate
+  const w=WEEK[dow()];
+  document.getElementById('dayName').textContent=w.d;
+  const lbl=w.type==='Fast'?' · 🔵 Fasting day':w.type==='Feast'?' · 🟡 Family day':'';
+  document.getElementById('dayType').textContent=w.type+' day'+(lbl?lbl:'');
+  document.getElementById('mBreak').textContent=w.br;
+  document.getElementById('mAfter').textContent=w.af;
+  document.getElementById('mDinner').textContent=w.di;
+}
+function dayWins(d){let n=0;COMMITS.forEach(k=>{if(d[k])n++});if((d.steps||0)>=10000)n++;return n}
+function isPerfect(d){return dayWins(d)===5}
+
+document.querySelectorAll('.commit[data-key]').forEach(el=>{
+  el.addEventListener('click',()=>{
+    const k=el.dataset.key,d=getDay(TK);d[k]=!d[k];save();renderToday();renderChallenge();
+    if(isPerfect(d))toast('Perfect day — all 5 done! 🔥');
+  });
+});
+function addSteps(n){const d=getDay(TK);d.steps=Math.max(0,(d.steps||0)+n);save();renderToday();renderChallenge();if((d.steps)>=10000&&isPerfect(d))toast('Perfect day — all 5 done! 🔥')}
+function setSteps(v){const d=getDay(TK);d.steps=Math.max(0,parseInt(v)||0);save();renderToday();renderChallenge()}
+
+/* ---------- streak / challenge ---------- */
+function currentStreak(){
+  let n=0,d=new Date();
+  // if today not perfect, start counting from yesterday so today doesn't break a streak prematurely
+  if(!DB.days[todayKey(d)]||!isPerfect(DB.days[todayKey(d)])){d.setDate(d.getDate()-1)}
+  for(let i=0;i<400;i++){const k=todayKey(d);if(DB.days[k]&&isPerfect(DB.days[k])){n++;d.setDate(d.getDate()-1)}else break}
+  return n;
+}
+function challengeDayNum(){
+  if(!DB.challengeStart)return 0;
+  const s=new Date(DB.challengeStart+'T00:00:00');
+  const diff=Math.floor((new Date(TK+'T00:00:00')-s)/86400000)+1;
+  return diff>=1&&diff<=14?diff:(diff>14?15:0);
+}
+function startChallenge(){DB.challengeStart=TK;save();renderChallenge();renderToday();toast('14-day reset started. Day 1. 🎯')}
+function renderChallenge(){
+  const grid=document.getElementById('grid14');grid.innerHTML='';
+  let perfect=0,best=0,run=0,started=!!DB.challengeStart;
+  const start=started?new Date(DB.challengeStart+'T00:00:00'):null;
+  document.getElementById('chStartLbl').textContent=started?('Started '+start.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · today is day '+(challengeDayNum()||'—')):'Not started yet — tap “Set start = today”.';
+  for(let i=0;i<14;i++){
+    const cell=document.createElement('div');cell.className='day';
+    let label=(i+1);
+    if(started){
+      const dd=new Date(start);dd.setDate(dd.getDate()+i);
+      const k=todayKey(dd);const day=DB.days[k];
+      if(k===TK)cell.classList.add('today');
+      if(day){const w=dayWins(day);if(w===5){cell.classList.add('done');perfect++;run++;best=Math.max(best,run)}else if(w>0){cell.classList.add('partial');run=0}else run=0}
+      else run=0;
+      cell.innerHTML=label+'<small>'+(dd.getMonth()+1)+'/'+dd.getDate()+'</small>';
+    }else{cell.textContent=label}
+    grid.appendChild(cell);
+  }
+  document.getElementById('ch_done').textContent=perfect;
+  document.getElementById('ch_best').textContent=best;
+  document.getElementById('ch_pct').textContent=Math.round(perfect/14*100)+'%';
+}
+
+/* ---------- meals / recipes ---------- */
+function renderMeals(){
+  const wl=document.getElementById('weekList');wl.innerHTML='';
+  WEEK.forEach((w,i)=>{
+    const tag=w.type==='Fast'?'<span class="pill fast">Fasting</span>':w.type==='Feast'?'<span class="pill feast">Family</span>':'';
+    const el=document.createElement('div');el.className='meal';
+    if(i===dow())el.style.borderColor='var(--leaf)';
+    el.innerHTML='<div class="dh"><b>'+w.d+(i===dow()?' · today':'')+'</b>'+tag+'</div>'+
+      '<div class="line"><span>☀️</span> '+w.br+'</div>'+
+      '<div class="line"><span>🌙</span> '+w.di+'</div>';
+    wl.appendChild(el);
+  });
+}
+function renderRecipes(){
+  const c=document.getElementById('recipeList');c.innerHTML='';
+  RECIPES.forEach(r=>{
+    const d=document.createElement('details');d.className='rcp';
+    d.innerHTML='<summary>'+r.n+'<span class="tag">'+r.t+'</span></summary>'+
+      '<div class="rcp-body"><div class="macros"><span class="chip">'+r.cal+' cal</span><span class="chip">'+r.p+'</span><span class="chip">'+r.c+'</span><span class="chip">'+r.f+'</span></div>'+
+      '<div class="eyebrow">Ingredients</div><ul class="clean">'+r.ing.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
+      '<div class="eyebrow">Method</div><ul class="clean">'+r.s.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
+    c.appendChild(d);
+  });
+  wireSingleOpen(c);
+}
+/* one open at a time: opening a card collapses the others in the same container */
+function wireSingleOpen(container){
+  container.querySelectorAll('details.rcp').forEach(d=>{
+    d.addEventListener('toggle',()=>{
+      if(d.open)container.querySelectorAll('details.rcp').forEach(o=>{if(o!==d&&o.open)o.open=false});
+    });
+  });
+}
+
+/* ---------- gym ---------- */
+function weekStart(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function sessionsThisWeek(){const ws=weekStart(),we=new Date(ws);we.setDate(we.getDate()+7);
+  return Object.keys(DB.workouts).filter(k=>{const dt=new Date(k+'T00:00:00');return dt>=ws&&dt<we}).length}
+function markWorkout(label){
+  if(DB.workouts[TK]===label){delete DB.workouts[TK];save();renderGym();toast('Session un-logged')}
+  else{DB.workouts[TK]=label;save();renderGym();toast('Logged: '+label+' 💪🏾')}
+}
+function renderGym(){
+  const wk=sessionsThisWeek();
+  document.getElementById('gWeek').textContent=wk;
+  document.getElementById('gTotal').textContent=Object.keys(DB.workouts).length;
+  document.getElementById('gToday').textContent=DB.workouts[TK]||'Rest';
+  document.getElementById('gBar').style.width=Math.min(100,wk/3*100)+'%';
+  const c=document.getElementById('gymDays');c.innerHTML='';
+  WORKOUTS.forEach(w=>{
+    const doneToday=DB.workouts[TK]===w.sh;
+    const d=document.createElement('details');d.className='rcp';if(doneToday)d.open=true;
+    d.innerHTML='<summary>'+w.n+'<span class="tag">'+w.t+'</span></summary>'+
+      '<div class="rcp-body"><ul class="clean">'+
+      w.ex.map(e=>'<li><div><b>'+e[0]+'</b> — '+e[1]+(e[2]?'<br><span style="color:var(--soft);font-size:12px">'+e[2]+'</span>':'')+'</div></li>').join('')+
+      '</ul><button class="btn'+(doneToday?'':' ghost')+' sm" onclick="markWorkout(\''+w.sh+'\')">'+(doneToday?'✓ Done today — tap to undo':'Mark done today')+'</button></div>';
+    c.appendChild(d);
+  });
+  wireSingleOpen(c);
+}
+
+/* ---------- shopping ---------- */
+function renderShop(){
+  const c=document.getElementById('shopList');c.innerHTML='';
+  Object.keys(SHOP).forEach(cat=>{
+    const h=document.createElement('div');h.className='shop-cat';h.textContent=cat;c.appendChild(h);
+    SHOP[cat].forEach(([name,qty])=>{
+      const id=cat+'|'+name;const got=!!DB.shop[id];
+      const row=document.createElement('div');row.className='shop'+(got?' got':'');
+      row.innerHTML='<div class="box">✓</div><span>'+name+'</span><span class="q">'+qty+'</span>';
+      row.onclick=()=>{DB.shop[id]=!DB.shop[id];save();renderShop()};
+      c.appendChild(row);
+    });
+  });
+}
+function resetShop(){DB.shop={};save();renderShop();toast('Shopping list reset')}
+
+/* ---------- progress / weight ---------- */
+function logWeight(){
+  const v=parseFloat(document.getElementById('wInput').value);
+  const dv=document.getElementById('wDate').value||TK;
+  if(!v||v<80||v>500){toast('Enter a valid weight');return}
+  DB.weights=DB.weights.filter(w=>w.date!==dv);
+  DB.weights.push({date:dv,w:v});
+  DB.weights.sort((a,b)=>a.date<b.date?-1:1);
+  save();document.getElementById('wInput').value='';renderProgress();toast('Weight logged 📈');
+}
+function renderProgress(){
+  const ws=DB.weights;
+  const cur=ws.length?ws[ws.length-1].w:null;
+  document.getElementById('pCurrent').textContent=cur!=null?cur:'—';
+  const lostEl=document.getElementById('pLost');
+  if(cur!=null){
+    const lost=+(DB.startWeight-cur).toFixed(1);
+    lostEl.textContent=(lost>=0?'-':'+')+Math.abs(lost)+' lb';
+    lostEl.className='n delta '+(lost>=0?'down':'up');
+    document.getElementById('pToGo').textContent=cur>DB.goalWeight?('+'+(+(cur-DB.goalWeight).toFixed(1))):'🎉';
+    const tot=DB.startWeight-DB.goalWeight;const prog=Math.max(0,Math.min(100,(DB.startWeight-cur)/tot*100));
+    document.getElementById('goalBar').style.width=prog+'%';
+  }else{lostEl.textContent='—';document.getElementById('pToGo').textContent='—'}
+  document.getElementById('goalLbl').textContent='Start: '+DB.startWeight+' · Goal: '+DB.goalWeight+(cur!=null?' · '+ws.length+' weigh-ins':'');
+  drawChart();renderWHist();
+}
+function drawChart(){
+  const svg=document.getElementById('chart');const ws=DB.weights;
+  if(ws.length<1){svg.innerHTML='';document.getElementById('chartLbl').textContent='Log a few weigh-ins to see the trend.';return}
+  document.getElementById('chartLbl').textContent=ws.length<2?'One point logged — add more to draw the line.':'Trend over '+ws.length+' weigh-ins';
+  const W=600,H=180,pad=24;
+  const vals=ws.map(w=>w.w);
+  let min=Math.min(...vals,DB.goalWeight),max=Math.max(...vals,DB.startWeight);
+  if(max-min<4){max+=2;min-=2}
+  const x=i=>ws.length<=1?W/2:pad+i*(W-2*pad)/(ws.length-1);
+  const y=v=>H-pad-(v-min)/(max-min)*(H-2*pad);
+  let pts=ws.map((w,i)=>x(i)+','+y(w.w)).join(' ');
+  const goalY=y(DB.goalWeight);
+  let dots=ws.map((w,i)=>'<circle cx="'+x(i)+'" cy="'+y(w.w)+'" r="3.5" fill="#6fd99a"/>').join('');
+  let area=ws.length>1?'<polygon points="'+pad+','+H+' '+pts+' '+(W-pad)+','+H+'" fill="rgba(63,191,127,.10)"/>':'';
+  svg.innerHTML=area+
+    '<line x1="0" y1="'+goalY+'" x2="'+W+'" y2="'+goalY+'" stroke="#e9c46a" stroke-dasharray="5 5" stroke-width="1.5"/>'+
+    '<text x="'+(W-6)+'" y="'+(goalY-5)+'" fill="#e9c46a" font-size="11" text-anchor="end">goal '+DB.goalWeight+'</text>'+
+    (ws.length>1?'<polyline points="'+pts+'" fill="none" stroke="#3fbf7f" stroke-width="2.5" stroke-linejoin="round"/>':'')+
+    dots;
+}
+function renderWHist(){
+  const h=document.getElementById('wHist');const ws=DB.weights.slice().reverse();
+  if(!ws.length){h.innerHTML='';return}
+  h.innerHTML=ws.map((w,i)=>{
+    const prev=ws[i+1];let dl='';
+    if(prev){const dd=+(w.w-prev.w).toFixed(1);dl='<span class="delta '+(dd<=0?'down':'up')+'">'+(dd<=0?'▼':'▲')+' '+Math.abs(dd)+'</span>'}
+    const dt=new Date(w.date+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
+    return '<div class="row"><span>'+dt+'</span><span><b>'+w.w+' lb</b> &nbsp; '+dl+'</span></div>';
+  }).join('');
+}
+
+/* ---------- mind & spirit ---------- */
+function renderMind(){
+  const d=getDay(TK);
+  document.querySelectorAll('.mood').forEach(m=>m.classList.toggle('sel',+m.dataset.m===d.mood));
+  document.getElementById('sleepInput').value=d.sleep||'';
+  document.getElementById('journal').value=d.journal||'';
+}
+document.querySelectorAll('.mood').forEach(m=>m.addEventListener('click',()=>{const d=getDay(TK);d.mood=+m.dataset.m;save();renderMind()}));
+function saveSleep(v){getDay(TK).sleep=v;save()}
+function saveJournal(v){getDay(TK).journal=v;save()}
+
+/* ---------- data mgmt ---------- */
+function exportData(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='kalu-recovery-backup-'+TK+'.json';a.click();toast('Backup downloaded');
+}
+function importData(input){
+  const f=input.files[0];if(!f)return;const r=new FileReader();
+  r.onload=e=>{try{DB=Object.assign({},DEFAULT,JSON.parse(e.target.result));save();renderAll();toast('Backup restored ✓')}catch(x){toast('Could not read that file')}};
+  r.readAsText(f);
+}
+function resetAll(){if(confirm('Erase ALL data on this device? Export a backup first if unsure.')){localStorage.removeItem(KEY);DB=load();renderAll();toast('Everything reset')}}
+
+/* ---------- nav + toast ---------- */
+function go(tab){
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===tab));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ---------- cloud sync (Supabase) ---------- */
+const SB_URL='https://nbeefiufnhftjckzetah.supabase.co';
+const SB_KEY='sb_publishable_Pc2jo3DqLBcrZVG49fivcg_JnKooWrn';
+let sb=null,user=null,pushT=null;
+function setSync(m){const e=document.getElementById('syncStatus');if(e)e.textContent=m}
+function setAuthMsg(m){const e=document.getElementById('authMsg');if(e)e.textContent=m||''}
+
+/* async loader — dynamic script tag with onload (never sync in <head>) */
+(function loadSB(){
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+  s.onload=initSync;
+  s.onerror=()=>setSync('Offline — saving on this device only.');
+  document.head.appendChild(s);
+})();
+
+async function initSync(){
+  try{
+    sb=window.supabase.createClient(SB_URL,SB_KEY);
+    const {data:{session}}=await sb.auth.getSession();
+    user=session?session.user:null;
+    sb.auth.onAuthStateChange((_e,sess)=>{user=sess?sess.user:null;renderAccount()});
+    renderAccount();
+    if(user){await pullThenPush()} else {setSync('Not synced — log in below to sync across devices.')}
+  }catch(e){setSync('Cloud unavailable — saving on this device only.')}
+}
+
+function renderAccount(){
+  const inEl=document.getElementById('loggedIn'),outEl=document.getElementById('loggedOut');
+  if(!inEl||!outEl)return;
+  if(user){inEl.style.display='block';outEl.style.display='none';document.getElementById('userEmail').textContent=user.email||'(account)'}
+  else{inEl.style.display='none';outEl.style.display='block'}
+}
+
+async function doSignup(){
+  const email=val('authEmail'),pass=val('authPass');
+  if(!email||pass.length<6){setAuthMsg('Enter an email and a 6+ character password.');return}
+  setAuthMsg('Creating account…');
+  const {data,error}=await sb.auth.signUp({email,password:pass});
+  if(error){setAuthMsg('⚠ '+error.message);return}
+  if(!data.session){setAuthMsg('✓ Account made. Check your email to confirm, then Log in.');return}
+  user=data.session.user;setAuthMsg('');renderAccount();await pullThenPush();toast('Account created & synced ☁️');
+}
+async function doLogin(){
+  const email=val('authEmail'),pass=val('authPass');
+  if(!email||!pass){setAuthMsg('Enter your email and password.');return}
+  setAuthMsg('Logging in…');
+  const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+  if(error){setAuthMsg('⚠ '+error.message);return}
+  user=data.session.user;setAuthMsg('');document.getElementById('authPass').value='';renderAccount();
+  await pullThenPush();toast('Logged in & synced ☁️');
+}
+async function doLogout(){await sb.auth.signOut();user=null;renderAccount();setSync('Logged out — saving on this device only.');toast('Logged out')}
+function val(id){return (document.getElementById(id).value||'').trim()}
+
+/* last-write-wins by blob timestamp (DB._ts) */
+function schedulePush(){
+  if(!user||!sb)return;
+  clearTimeout(pushT);setSync('Saving…');
+  pushT=setTimeout(pushCloud,1500);
+}
+async function pushCloud(){
+  if(!user||!sb)return;
+  if(!DB._ts)DB._ts=Date.now();
+  try{
+    const {error}=await sb.from('recovery_data').upsert({user_id:user.id,data:DB,updated_at:new Date().toISOString()});
+    setSync(error?('⚠ Sync error: '+error.message):('Synced ✓ '+nowStr()));
+  }catch(e){setSync('⚠ Sync failed (will retry on next change)')}
+}
+async function pullThenPush(manual){
+  if(!user||!sb)return;
+  setSync('Syncing…');
+  try{
+    const {data,error}=await sb.from('recovery_data').select('data').eq('user_id',user.id).maybeSingle();
+    if(error){setSync('⚠ Sync error: '+error.message);return}
+    const cloud=data&&data.data;
+    if(cloud){
+      const cloudTs=cloud._ts||1, localTs=DB._ts||0;
+      if(cloudTs>=localTs){
+        DB=Object.assign({},DEFAULT,cloud);
+        localStorage.setItem(KEY,JSON.stringify(DB));
+        renderAll();renderAccount();
+        setSync('Pulled latest from cloud ✓ '+nowStr());
+        if(manual)toast('Pulled latest ☁️');
+        return;
+      }
+    }
+    await pushCloud();
+    if(manual)toast('Pushed to cloud ☁️');
+  }catch(e){setSync('⚠ Sync failed')}
+}
+function nowStr(){return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+
+/* ---------- init ---------- */
+function renderAll(){renderToday();renderChallenge();renderMeals();renderRecipes();renderShop();renderGym();renderProgress();renderMind()}
+document.getElementById('wDate').value=TK;
+renderAll();
+</script>
+</body>
+</html>
