@@ -7,6 +7,13 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Recovery">
 <title>Kalu Recovery Mode</title>
 <style>
   :root{
@@ -501,6 +508,13 @@
   </div>
 
   <div class="card">
+    <div class="eyebrow">📄 Printable</div>
+    <h2 style="margin:4px 0">Export the handbook (PDF)</h2>
+    <p class="sub">Builds a clean, printable booklet — philosophy, the 14-day plan, weekly meals, all recipes, shopping list, gym program, and prayers. Opens your print dialog; choose <b>Save as PDF</b>.</p>
+    <button class="btn" onclick="buildHandbook()">📄 Generate handbook PDF</button>
+  </div>
+
+  <div class="card">
     <h2>About this app</h2>
     <p class="sub">Built for Kalu, from what already worked. Recovery-first. Everything saves on this device — fully offline, private, no account.</p>
     <h3 style="color:var(--ink)">Your data</h3>
@@ -515,7 +529,7 @@
     <button class="btn ghost sm" onclick="resetAll()" style="border-color:var(--bad);color:var(--bad);margin-top:6px">Reset everything</button>
   </div>
   <div class="card center">
-    <p class="tiny">Kalu Recovery Mode · v1.2<br>One salad. One soup. One walk. Repeat. 💪🏾</p>
+    <p class="tiny">Kalu Recovery Mode · v1.3<br>One salad. One soup. One walk. Repeat. 💪🏾</p>
   </div>
 </section>
 
@@ -840,6 +854,119 @@ function importData(input){
 }
 function resetAll(){if(confirm('Erase ALL data on this device? Export a backup first if unsure.')){localStorage.removeItem(KEY);DB=load();renderAll();toast('Everything reset')}}
 
+/* ---------- printable handbook (PDF) ---------- */
+function buildHandbook(){
+  const w=window.open('','_blank');
+  if(!w){toast('Allow pop-ups to export the PDF');return}
+  const esc=s=>(''+s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const today=new Date().toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+
+  const weekRows=WEEK.map(d=>`<tr><td><b>${d.d}</b>${d.type!=='Normal'?' <em>('+d.type+')</em>':''}</td><td>${esc(d.br)}</td><td>${esc(d.di)}</td></tr>`).join('');
+
+  const recipes=RECIPES.map(r=>`
+    <div class="rc">
+      <h3>${esc(r.n)}</h3>
+      <p class="m">${r.t} &nbsp;·&nbsp; ${r.cal} cal · ${r.p} · ${r.c} · ${r.f}</p>
+      <p class="lbl">Ingredients</p><ul>${r.ing.map(i=>'<li>'+esc(i)+'</li>').join('')}</ul>
+      <p class="lbl">Method</p><ol>${r.s.map(i=>'<li>'+esc(i)+'</li>').join('')}</ol>
+    </div>`).join('');
+
+  const shop=Object.keys(SHOP).map(cat=>`
+    <div class="sc"><p class="lbl">${esc(cat)}</p><ul class="cols">${SHOP[cat].map(x=>'<li>'+esc(x[0])+' <span>'+esc(x[1])+'</span></li>').join('')}</ul></div>`).join('');
+
+  const gym=WORKOUTS.map(d=>`
+    <div class="rc"><h3>${esc(d.n)}</h3><p class="m">${esc(d.t)}</p>
+    <ul>${d.ex.map(e=>'<li><b>'+esc(e[0])+'</b> — '+esc(e[1])+(e[2]?' <em>('+esc(e[2])+')</em>':'')+'</li>').join('')}</ul></div>`).join('');
+
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Kalu Recovery Mode — Handbook</title>
+  <style>
+    @page{margin:18mm 16mm}
+    *{box-sizing:border-box}
+    body{font-family:Georgia,'Times New Roman',serif;color:#1a2a22;line-height:1.5;margin:0}
+    h1{font-size:30px;margin:0 0 4px;color:#1f6e48}
+    h2{font-size:21px;color:#1f6e48;border-bottom:2px solid #cfe6da;padding-bottom:4px;margin:0 0 12px}
+    h3{font-size:15px;margin:0 0 2px;color:#225c41}
+    .sect{page-break-before:always;padding-top:6px}
+    .cover{text-align:center;padding:30mm 0 0}
+    .cover .leaf{font-size:60px}
+    .cover p.tag{font-size:16px;color:#3a6b54;font-style:italic;margin:6px 0}
+    .cover .meta{margin-top:24px;font-size:13px;color:#555}
+    .quote{font-style:italic;background:#f1f7f3;border-left:4px solid #3fbf7f;padding:10px 14px;margin:12px 0;border-radius:6px}
+    table{width:100%;border-collapse:collapse;font-size:12.5px}
+    td,th{border:1px solid #d6e6dd;padding:7px 9px;text-align:left;vertical-align:top}
+    th{background:#eaf4ee}
+    .m{font-size:11.5px;color:#6a7d72;margin:0 0 6px}
+    .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#3fbf7f;font-weight:bold;margin:8px 0 2px;font-family:Arial,sans-serif}
+    ul,ol{margin:2px 0 8px;padding-left:18px} li{margin:1px 0;font-size:13px}
+    .rc{break-inside:avoid;margin:0 0 14px;padding-bottom:6px;border-bottom:1px dotted #cdd}
+    .cols{column-count:2} .cols li span{color:#888;font-size:11px}
+    .sc{break-inside:avoid;margin-bottom:8px}
+    .foot{margin-top:20px;text-align:center;font-size:11px;color:#888}
+    .pill{display:inline-block;background:#eaf4ee;border:1px solid #cfe6da;border-radius:20px;padding:3px 10px;font-size:11px;margin:2px;font-family:Arial,sans-serif}
+  </style></head><body>
+
+  <div class="cover">
+    <div class="leaf">🌿</div>
+    <h1>Kalu Recovery Mode</h1>
+    <p class="tag">One salad. One soup. One walk. Repeat.</p>
+    <div class="meta">Personal recovery handbook · 194 → 170s<br>Mental clarity first. Weight follows.<br>Generated ${today}</div>
+  </div>
+
+  <div class="sect"><h2>Why this works</h2>
+    <div class="quote">You didn't forget how to lose weight — you already did it before. The weight arrived while you were surviving. You're not trying to become a nutrition expert; you're trying to become consistent again. That's a very different, much easier mission.</div>
+    <div class="quote">The cabbage soup wasn't magic. The walking wasn't magic. <b>Consistency</b> was the secret. The food already works. Just show up.</div>
+    <p><b>The whole plan, every day:</b></p>
+    <span class="pill">🥗 One giant salad</span><span class="pill">🍲 One giant soup</span><span class="pill">🥤 One protein shake</span><span class="pill">🚶🏾 Walk 10,000 steps</span><span class="pill">🚫 No alcohol</span>
+    <p>Volume keeps you full · fiber keeps you satisfied · low calories make an easy deficit · walking burns extra · and consistency is the real lever. No macros, no weighing, no apps beyond the tracker.</p>
+  </div>
+
+  <div class="sect"><h2>The 14-Day Reset</h2>
+    <p>Forget 170. Forget abs. For 14 days, do the five things. A day "counts" only when all five are done. Turn the squares green — that's the entire scoreboard.</p>
+    <ol>
+      <li><b>Walk 10k steps</b> — every day, splittable. Park far, take calls walking.</li>
+      <li><b>One giant salad</b> — bulk it; volume on low calories.</li>
+      <li><b>One giant soup</b> — make a pot Sunday + Wednesday.</li>
+      <li><b>One protein shake</b> — protects muscle so you lose fat, not strength.</li>
+      <li><b>No alcohol</b> — the single biggest lever. 14 dry days.</li>
+    </ol>
+  </div>
+
+  <div class="sect"><h2>Weekly Meal Plan</h2>
+    <p class="m">Wednesday & Friday are fasting days (lighter, plant-based). Sunday is family day — portion controlled, no guilt.</p>
+    <table><tr><th>Day</th><th>☀️ Break-fast (12pm)</th><th>🌙 Dinner</th></tr>${weekRows}</table>
+    <p class="lbl">Afternoon — pick ONE only if hungry</p>
+    <span class="pill">Apple</span><span class="pill">Protein shake</span><span class="pill">Greek yogurt</span><span class="pill">2 boiled eggs</span><span class="pill">Cottage cheese</span>
+  </div>
+
+  <div class="sect"><h2>Recipes</h2>${recipes}</div>
+
+  <div class="sect"><h2>Shopping List</h2><p class="m">Aldi / Trader Joe's · ~$55–70 per week</p>${shop}</div>
+
+  <div class="sect"><h2>Gym — Chest Priority</h2>
+    <p class="m">2–3 sessions/week on non-fasting days. Chest first while fresh. Progressive overload: hit the top of the rep range on all sets → add weight next time. Walking stays king; never trade sleep for a workout.</p>${gym}
+    <h3>🏢 Office gym — 20-min dumbbell version</h3>
+    <ul><li>DB Floor/Bench Press 3×12</li><li>DB Incline Press 3×12</li><li>One-Arm DB Row 3×12</li><li>DB Shoulder Press 3×12</li><li>DB Curl + Overhead Triceps 2×12</li><li>Push-ups to failure ×2</li></ul>
+  </div>
+
+  <div class="sect"><h2>Mind & Spirit</h2>
+    <h3>Morning prayer</h3>
+    <div class="quote">Lord, thank You for breath, for another clean start. Steady my hands and my appetite today. Let me choose the salad, the soup, the walk — not from fear, but from gratitude for this body You gave me. One day. That's all I'm asking grace for.</div>
+    <h3>Evening prayer</h3>
+    <div class="quote">Father, I made it through today. Thank You for the steps I took and the peace I'm rebuilding. Forgive where I fell short, and let me rest without guilt. Tomorrow I rise and do the next right thing — one salad, one soup, one walk. Amen.</div>
+    <p class="lbl">Alcohol swaps</p>
+    <span class="pill">Sparkling water + lime</span><span class="pill">Hot tea</span><span class="pill">Tart cherry juice splash</span><span class="pill">Kombucha</span><span class="pill">10-min walk first</span>
+    <p class="lbl">Sleep & cortisol</p>
+    <ul><li>Same wake time daily — anchors the rhythm.</li><li>Last screen 30 min before bed; phone across the room.</li><li>Morning daylight + a short walk lowers evening cortisol.</li><li>7–8 hrs is a fat-loss tool, not a luxury.</li></ul>
+    <div class="foot">One salad. One soup. One walk. Repeat. 💪🏾 · Kalu Recovery Mode</div>
+  </div>
+
+  </body></html>`;
+  w.document.open();w.document.write(html);w.document.close();
+  const fire=()=>{try{w.focus();w.print()}catch(e){}};
+  w.onload=fire; setTimeout(fire,700);
+  toast('Handbook ready — choose “Save as PDF”');
+}
+
 /* ---------- nav + toast ---------- */
 function go(tab){
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===tab));
@@ -946,6 +1073,11 @@ function nowStr(){return new Date().toLocaleTimeString([], {hour:'2-digit',minut
 function renderAll(){renderToday();renderChallenge();renderMeals();renderRecipes();renderShop();renderGym();renderProgress();renderMind()}
 document.getElementById('wDate').value=TK;
 renderAll();
+
+/* install service worker for offline + home-screen app */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
 </script>
 </body>
 </html>
